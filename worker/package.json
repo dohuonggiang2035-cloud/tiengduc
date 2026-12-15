@@ -1,0 +1,17 @@
+{
+  "name": "tiengduc-vocabulary-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev"
+  },
+  "dependencies": {
+    "mammoth": "^1.9.0",
+    "unpdf": "^1.2.2",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
