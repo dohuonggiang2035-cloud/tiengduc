@@ -465,9 +465,30 @@ $('#addBtn').onclick=()=>{
   render();
 };
 
-items=parse(BASE,'Khác');
-fillTopics();
-render();
+async function loadSharedVocabulary(){
+  items=parse(BASE,'Khác');
+  try{
+    const response=await fetch('./data/vocabulary.json?'+Date.now(),{cache:'no-store'});
+    if(response.ok){
+      const shared=await response.json();
+      if(Array.isArray(shared)){
+        const seen=new Set(items.map(i=>i.de.trim().toLocaleLowerCase('de')));
+        shared.forEach(v=>{
+          if(!v||!v.de||!v.vi)return;
+          const key=String(v.de).trim().toLocaleLowerCase('de');
+          if(seen.has(key))return;
+          seen.add(key);
+          items.push({de:String(v.de),vi:String(v.vi),ex:String(v.ex||''),t:String(v.t||'Từ mới từ cộng đồng'),val:'',st:''});
+        });
+      }
+    }
+  }catch(error){
+    console.warn('Không tải được kho từ vựng chung:',error);
+  }
+  fillTopics();
+  render();
+}
+loadSharedVocabulary();
 </script>
 </body>
 </html>
