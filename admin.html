@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản trị từ vựng | Tiếng Đức</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#202438;background:#f5f6fb}
+*{box-sizing:border-box}body{margin:0;padding:24px}.wrap{max-width:760px;margin:auto}
+.card{background:white;border:1px solid #e0e3ed;border-radius:16px;padding:22px;margin:14px 0;box-shadow:0 5px 20px #1d25400a}
+h1{font-size:1.55rem;margin:0 0 8px}.muted{color:#687087;line-height:1.55}
+label{display:block;font-weight:650;margin:15px 0 7px}
+input{width:100%;padding:11px;border:1px solid #cfd4e2;border-radius:9px;font:inherit}
+input[type=file]{background:#fafbff}
+button{border:0;border-radius:9px;background:#3457d5;color:white;padding:12px 17px;font:inherit;font-weight:650;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.status{padding:12px;border-radius:10px;background:#f0f2f8;white-space:pre-wrap;line-height:1.55;margin-top:14px}
+.status.ok{background:#e8f7ed;color:#176b37}.status.err{background:#fff0f0;color:#a32323}
+small{color:#687087}.hint{font-size:.92rem}.back{color:#3457d5;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← Về trang học từ vựng</a>
+  <div class="card">
+    <h1>Quản trị kho từ vựng chung</h1>
+    <p class="muted">Tải file từ vựng lên để thêm từ vào dữ liệu GitHub. Sau khi cập nhật, tất cả người truy cập website đều có thể học các từ mới.</p>
+  </div>
+  <div class="card">
+    <label for="worker">Địa chỉ Cloudflare Worker</label>
+    <input id="worker" type="url" placeholder="https://ten-worker.ten-tai-khoan.workers.dev">
+    <label for="password">Mật khẩu quản trị</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="Mật khẩu đã cấu hình trên Cloudflare">
+    <label for="file">Chọn file từ vựng</label>
+    <input id="file" type="file" accept=".txt,.md,.csv,.xlsx,.xls,.docx,.pdf">
+    <p class="hint muted">Hỗ trợ TXT, Markdown, CSV, Excel (.xlsx/.xls), Word (.docx) và PDF. Nên dùng cấu trúc: từ tiếng Đức | nghĩa tiếng Việt | ví dụ. Dòng bắt đầu bằng # sẽ tạo chủ đề mới.</p>
+    <div class="row"><button id="upload">Đọc file và cập nhật GitHub</button><small>Giới hạn mặc định: 8 MB mỗi file.</small></div>
+    <div id="status" class="status" role="status">Chưa có file nào được tải lên.</div>
+  </div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const statusBox=$('#status');
+function show(message,type=''){statusBox.className='status '+type;statusBox.textContent=message}
+$('#upload').addEventListener('click',async()=>{
+  const endpoint=$('#worker').value.trim().replace(/\/+$/,'');
+  const password=$('#password').value;
+  const file=$('#file').files[0];
+  if(!endpoint){show('Hãy nhập địa chỉ Cloudflare Worker.','err');return}
+  if(!password){show('Hãy nhập mật khẩu quản trị.','err');return}
+  if(!file){show('Hãy chọn file cần tải lên.','err');return}
+  if(file.size>8*1024*1024){show('File vượt quá giới hạn 8 MB.','err');return}
+  const allowed=['txt','md','csv','xlsx','xls','docx','pdf'];
+  const ext=file.name.split('.').pop().toLowerCase();
+  if(!allowed.includes(ext)){show('Định dạng file chưa được hỗ trợ.','err');return}
+  const data=new FormData();data.append('file',file);
+  $('#upload').disabled=true;show('Đang tải file, phân tích nội dung và cập nhật kho từ vựng…');
+  try{
+    const res=await fetch(endpoint+'/upload',{method:'POST',headers:{Authorization:'Bearer '+password},body:data});
+    const result=await res.json().catch(()=>({error:'Máy chủ trả về dữ liệu không hợp lệ.'}));
+    if(!res.ok)throw new Error(result.error||'Không thể cập nhật dữ liệu.');
+    show('Cập nhật thành công!\\nSố từ đọc được: '+result.parsed+'\\nTừ mới được thêm: '+result.added+'\\nTừ trùng đã bỏ qua: '+result.duplicates+'\\nCommit: '+result.commit,'ok');
+    $('#file').value='';
+  }catch(e){show('Cập nhật thất bại: '+e.message,'err')}
+  finally{$('#upload').disabled=false}
+});
+</script>
+</body>
+</html>
