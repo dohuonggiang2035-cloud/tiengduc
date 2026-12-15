@@ -1,8 +1,0 @@
-name = "tiengduc-vocabulary-upload"
-main = "index.js"
-compatibility_date = "2025-01-15"
-compatibility_flags = ["nodejs_compat"]
-
-[vars]
-GITHUB_REPOSITORY = "dohuonggiang2035-cloud/tiengduc"
-ALLOWED_ORIGIN = "https://dohuonggiang2035-cloud.github.io"
