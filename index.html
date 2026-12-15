@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm tra từ vựng tiếng Đức</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1c2030;--mute:#6b7287;--bd:#dfe3ee;--ok:#128a3e;--okb:#e5f6ea;--no:#c62828;--nob:#fdeaea;--ac:#3355d6}
+@media (prefers-color-scheme:dark){:root{--bg:#14161f;--card:#1d2030;--tx:#e8eaf3;--mute:#9aa1b8;--bd:#32374d;--ok:#5fd98a;--okb:#16301f;--no:#ff8a8a;--nob:#381b1b;--ac:#8aa2ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 14px 60px}
+h1{font-size:1.5rem;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:12px;position:sticky;top:0;z-index:5}
+.bar label{display:flex;gap:6px;align-items:center;color:var(--mute);font-size:.9rem}
+select,button,input[type=text],textarea{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:7px 10px}
+button{cursor:pointer}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button:hover{filter:brightness(.96)}
+.score{margin-left:auto;font-weight:600}
+.head,.row{display:grid;grid-template-columns:1fr 1.2fr 1.4fr;gap:12px;align-items:start}
+.head{padding:6px 14px;color:var(--mute);font-size:.85rem;text-transform:uppercase;letter-spacing:.04em}
+.row{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 14px;margin-bottom:8px}
+.de{font-weight:700;font-size:1.1rem}
+.de small{display:block;font-weight:400;color:var(--mute);font-size:.78rem}
+.spk{border:0;background:none;padding:0 4px;font-size:1rem}
+.row input[type=text]{width:100%}
+.row.ok input{border-color:var(--ok);background:var(--okb);color:var(--ok);font-weight:600}
+.row.bad input{border-color:var(--no);background:var(--nob);color:var(--no);font-weight:600}
+.msg{font-size:.85rem;margin-top:4px;min-height:1.2em}
+.ok .msg{color:var(--ok)}.bad .msg{color:var(--no)}
+.msg a{color:var(--ac);cursor:pointer;text-decoration:underline}
+.ex{color:var(--mute);font-style:italic}
+details{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 14px;margin-top:18px}
+textarea{width:100%;min-height:130px;margin:8px 0}
+.empty{text-align:center;color:var(--mute);padding:30px}
+@media (max-width:700px){.head{display:none}.row{grid-template-columns:1fr}.score{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Kiểm tra từ vựng tiếng Đức</h1>
+<p class="sub">Đọc từ tiếng Đức bên trái, gõ nghĩa tiếng Việt ở giữa rồi nhấn Enter. Đúng hiện màu xanh, sai hiện màu đỏ. Cột bên phải là câu ví dụ dễ dùng.</p>
+
+<div class="bar">
+<select id="topic" aria-label="Chủ đề"></select>
+<label><input type="checkbox" id="nodia" checked> Bỏ qua dấu tiếng Việt</label>
+<button id="checkAll" class="pri">Kiểm tra tất cả</button>
+<button id="shuffle">Xáo trộn</button>
+<button id="reset">Làm lại</button>
+<span class="score" id="score"></span>
+</div>
+
+<div class="head"><div>Tiếng Đức</div><div>Nghĩa tiếng Việt (bạn viết)</div><div>Ví dụ</div></div>
+<div id="list"></div>
+
+<details>
+<summary>Thêm từ vựng của bạn (dán danh sách)</summary>
+<p class="sub">Mỗi dòng một từ. Dùng đúng dạng trong tài liệu: <code>Wort: nghĩa tiếng Việt</code>, hoặc thêm ví dụ: <code>Wort: nghĩa | câu ví dụ</code>. Dòng bắt đầu bằng # là tên chủ đề. Từ không có ví dụ sẽ để trống cột ví dụ.</p>
+<textarea id="imp" placeholder="# Chữ cái S&#10;die Sache, -n: đồ đạc, sự việc | Das ist meine Sache.&#10;sagen, sagt, hat gesagt: nói"></textarea>
+<button id="addBtn" class="pri">Thêm vào danh sách</button>
+</details>
+</div>
+
+<script>
+const BASE=`# Nghề nghiệp
+der Arzt|bác sĩ|Der Arzt arbeitet im Krankenhaus.
+der Lehrer|giáo viên|Mein Lehrer ist sehr nett.
+der Koch|đầu bếp|Der Koch kocht eine Suppe.
+der Polizist|cảnh sát|Der Polizist hilft uns.
+der Verkäufer|nhân viên bán hàng|Der Verkäufer ist freundlich.
+der Fahrer|tài xế|Der Fahrer wartet am Bahnhof.
+der Kellner|nhân viên phục vụ bàn|Der Kellner bringt das Essen.
+der Rentner|người nghỉ hưu|Mein Opa ist Rentner.
+# Gia đình
+die Eltern|bố mẹ|Meine Eltern wohnen in Hanoi.
+der Bruder|anh/em trai|Mein Bruder spielt Fußball.
+die Schwester|chị/em gái|Meine Schwester ist zehn Jahre alt.
+die Großmutter|bà|Meine Großmutter kocht gern.
+der Großvater|ông|Mein Großvater liest viel.
+der Sohn|con trai|Ihr Sohn geht in die Schule.
+die Tochter|con gái|Seine Tochter ist Ärztin.
+der Onkel|chú; bác; cậu|Mein Onkel hat ein Auto.
+die Tante|cô; dì; bác gái|Meine Tante wohnt in Berlin.
+die Geschwister|anh chị em ruột|Ich habe zwei Geschwister.
+ledig|độc thân|Er ist noch ledig.
+verheiratet|đã kết hôn|Sie sind seit drei Jahren verheiratet.
+# Màu sắc
+blau|xanh dương; xanh da trời|Der Himmel ist blau.
+rot|đỏ|Die Rose ist rot.
+grün|xanh lá cây|Das Gras ist grün.
+gelb|vàng|Die Banane ist gelb.
+schwarz|đen|Ich trage eine schwarze Hose.
+weiß|trắng|Der Schnee ist weiß.
+braun|nâu|Der Hund ist braun.
+grau|xám|Heute ist der Himmel grau.
+rosa|hồng|Das Kleid ist rosa.
+# Mùa và thời gian
+der Frühling|mùa xuân|Im Frühling blühen die Blumen.
+der Sommer|mùa hè; mùa hạ|Im Sommer ist es heiß.
+der Herbst|mùa thu|Im Herbst regnet es oft.
+der Winter|mùa đông|Im Winter schneit es.
+der Morgen|buổi sáng|Am Morgen trinke ich Kaffee.
+der Mittag|buổi trưa|Am Mittag esse ich Reis.
+der Abend|buổi tối|Am Abend sehe ich fern.
+die Nacht|ban đêm|In der Nacht schlafe ich.
+der Tag|ngày|Ich habe einen guten Tag.
+# Trường học
+die Schule|trường học|Die Schule beginnt um acht Uhr.
+die Klasse|lớp học|Unsere Klasse ist groß.
+die Hausaufgabe|bài tập về nhà|Ich mache meine Hausaufgabe.
+der Stundenplan|thời khóa biểu|Der Stundenplan hängt an der Wand.
+die Prüfung|kỳ thi|Morgen habe ich eine Prüfung.
+das Wörterbuch|từ điển|Ich suche das Wort im Wörterbuch.
+Mathematik|môn Toán; môn toán học|Mathematik ist schwer.
+# Đồ vật và nơi chốn
+das Haus|ngôi nhà|Das Haus ist groß.
+das Auto|ô tô|Mein Auto ist neu.
+der Bahnhof|ga tàu|Der Bahnhof ist nah.
+das Buch|quyển sách|Das Buch ist interessant.
+das Brot|bánh mì|Ich esse Brot mit Butter.
+die Milch|sữa|Ich trinke Milch.
+der Apfel|quả táo|Der Apfel ist rot.
+das Geld|tiền|Ich habe kein Geld.
+der Schlüssel|chìa khóa|Wo ist mein Schlüssel?
+das Handy|điện thoại di động|Mein Handy ist kaputt.
+der Hund|con chó|Der Hund spielt im Garten.
+die Katze|con mèo|Die Katze schläft auf dem Bett.
+das Fenster|cửa sổ|Bitte mach das Fenster auf.
+die Küche|nhà bếp|Meine Mutter ist in der Küche.
+das Bett|cái giường|Das Bett ist weich.
+der Koffer|cái va-li|Mein Koffer ist schwer.
+das Geschenk|món quà|Das ist ein Geschenk für dich.
+die Familie|gia đình|Meine Familie ist groß.
+# Động từ
+arbeiten|làm việc|Ich arbeite in einer Firma.
+lernen|học|Ich lerne Deutsch.
+kaufen|mua|Ich kaufe ein Buch.
+kochen|nấu ăn|Wir kochen zusammen.
+kommen|đến; tới|Ich komme aus Vietnam.
+gehen|đi|Ich gehe nach Hause.
+essen|ăn|Wir essen um zwölf Uhr.
+schlafen|ngủ|Das Baby schläft.
+lesen|đọc|Er liest ein Buch.
+schreiben|viết|Ich schreibe eine E-Mail.
+sagen|nói|Was sagst du?
+fragen|hỏi|Darf ich etwas fragen?
+antworten|trả lời|Bitte antworte schnell.
+helfen|giúp đỡ|Kannst du mir helfen?
+hören|nghe|Ich höre Musik.
+sehen|nhìn; thấy; xem|Ich sehe einen Hund.
+besuchen|đi thăm; đến thăm|Ich besuche meine Oma.
+anrufen|gọi điện thoại|Ich rufe dich heute an.
+aufstehen|thức dậy; đứng dậy|Ich stehe um sechs Uhr auf.
+einladen|mời|Ich lade dich zur Party ein.
+feiern|tổ chức tiệc; ăn mừng|Wir feiern meinen Geburtstag.
+heiraten|kết hôn; cưới|Sie heiraten im Mai.
+bezahlen|thanh toán; trả tiền|Ich bezahle mit Karte.
+bestellen|đặt mua; gọi món|Ich bestelle eine Pizza.
+schwimmen|bơi lội; bơi|Ich schwimme gern.
+fotografieren|chụp ảnh|Wir fotografieren das Schloss.
+# Tính từ
+alt|già; cũ; lâu năm|Mein Opa ist alt.
+neu|mới|Ich habe ein neues Handy.
+groß|to; lớn; cao|Mein Bruder ist groß.
+klein|nhỏ; bé|Die Katze ist klein.
+gut|tốt|Das Essen ist gut.
+schlecht|xấu; tồi; dở|Das Wetter ist schlecht.
+billig|rẻ|Das Brot ist billig.
+schnell|nhanh|Der ICE ist schnell.
+langsam|chậm|Sprechen Sie bitte langsam.
+kalt|lạnh|Im Winter ist es kalt.
+heiß|nóng|Der Tee ist heiß.
+müde|mệt mỏi; buồn ngủ|Ich bin müde.
+krank|ốm; bệnh|Er ist krank.
+gesund|khỏe mạnh|Obst ist gesund.
+schön|đẹp|Die Blume ist schön.
+leicht|nhẹ; dễ dàng|Die Aufgabe ist leicht.
+schwer|nặng; khó khăn|Der Koffer ist schwer.
+freundlich|thân thiện; lịch sự|Die Nachbarin ist freundlich.
+pünktlich|đúng giờ|Der Bus ist pünktlich.
+# Từ thông dụng
+heute|hôm nay|Heute ist Montag.
+gestern|hôm qua|Gestern war ich krank.
+morgen|ngày mai|Morgen habe ich Zeit.
+immer|luôn luôn|Er kommt immer pünktlich.
+oft|thường xuyên|Ich lese oft.
+nie|không bao giờ|Ich trinke nie Bier.
+manchmal|thỉnh thoảng|Manchmal gehe ich ins Kino.
+jetzt|bây giờ|Ich lerne jetzt.
+hier|ở đây|Ich wohne hier.
+danke|cảm ơn|Danke für das Geschenk!
+bitte|làm ơn; xin vui lòng; không có gì|Einen Kaffee, bitte.
+hallo|xin chào|Hallo, wie geht's?`;
+
+const $=s=>document.querySelector(s);
+let items=[],topic='all';
+
+function parse(text,defTopic){
+  let t=defTopic,out=[];
+  for(let line of text.split('\n')){
+    line=line.trim();
+    if(!line)continue;
+    if(line[0]==='#'){t=line.slice(1).trim()||t;continue}
+    let de,vi,ex='';
+    if(line.includes('|')){
+      const p=line.split('|').map(s=>s.trim());
+      if(p.length>=3){de=p[0];vi=p[1];ex=p.slice(2).join(' | ')}
+      else{const m=p[0].match(/^(.+?):\s+(.+)$/);if(m){de=m[1];vi=m[2];ex=p[1]}else{de=p[0];vi=p[1]}}
+    }else{
+      const m=line.match(/^(.+?):\s+(.+)$/);
+      if(!m)continue;de=m[1];vi=m[2];
+    }
+    if(de&&vi)out.push({de,vi,ex,t,val:'',st:''});
+  }
+  return out;
+}
+
+function norm(s){
+  s=s.toLowerCase().replace(/\([^)]*\)/g,' ');
+  if($('#nodia').checked)s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+  return s.replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+}
+function expand(alt){
+  let res=[''];
+  for(const tok of alt.trim().split(/\s+/)){
+    const opts=tok.includes('/')?tok.split('/'):[tok];
+    res=res.flatMap(r=>opts.map(o=>(r+' '+o).trim()));
+  }
+  return res;
+}
+function answers(vi){
+  const set=new Set();
+  vi.split(/[;,]/).forEach(a=>expand(a).forEach(x=>set.add(norm(x))));
+  set.add(norm(vi));
+  set.delete('');
+  return set;
+}
+function isRight(it){
+  const v=norm(it.val);
+  return v!==''&&answers(it.vi).has(v);
+}
+function visible(){return items.filter(i=>topic==='all'||i.t===topic)}
+
+function fillTopics(){
+  const ts=[...new Set(items.map(i=>i.t))];
+  $('#topic').innerHTML='<option value="all">Tất cả chủ đề ('+items.length+' từ)</option>'+ts.map(t=>`<option value="${t}">${t} (${items.filter(i=>i.t===t).length})</option>`).join('');
+  $('#topic').value=ts.includes(topic)?topic:'all';
+  topic=$('#topic').value;
+}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function render(){
+  const v=visible();
+  $('#list').innerHTML=v.length?'':'<div class="empty">Chưa có từ nào.</div>';
+  v.forEach(it=>{
+    const r=document.createElement('div');
+    r.className='row '+it.st;
+    r.innerHTML=`<div class="de">${esc(it.de)}<button class="spk" title="Nghe phát âm" aria-label="Nghe phát âm">🔊</button></div>
+    <div><input type="text" autocomplete="off" spellcheck="false" placeholder="Nghĩa tiếng Việt..." value="${esc(it.val)}"><div class="msg"></div></div>
+    <div class="ex">${esc(it.ex)}</div>`;
+    const inp=r.querySelector('input'),msg=r.querySelector('.msg');
+    const show=()=>{
+      r.className='row '+it.st;
+      if(it.st==='ok')msg.textContent='✓ Chính xác';
+      else if(it.st==='bad'){msg.innerHTML='✗ Chưa đúng · <a>xem đáp án</a>';msg.querySelector('a').onclick=()=>{msg.textContent='Đáp án: '+it.vi}}
+      else msg.textContent='';
+    };
+    show();
+    const check=()=>{it.val=inp.value;if(!it.val.trim()){it.st='';}else it.st=isRight(it)?'ok':'bad';show();score()};
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){check();const n=r.nextElementSibling;if(n)n.querySelector('input').focus()}});
+    inp.addEventListener('input',()=>{it.val=inp.value;if(it.st){it.st='';show();score()}});
+    r.querySelector('.spk').onclick=()=>{try{const u=new SpeechSynthesisUtterance(it.de.replace(/^(der|die|das)\s/,''));u.lang='de-DE';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+    $('#list').appendChild(r);
+  });
+  score();
+}
+function score(){
+  const v=visible(),ok=v.filter(i=>i.st==='ok').length,bad=v.filter(i=>i.st==='bad').length;
+  $('#score').textContent=`Đúng ${ok} · Sai ${bad} · Còn lại ${v.length-ok-bad}`;
+}
+function shuffleArr(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}}
+
+$('#topic').onchange=e=>{topic=e.target.value;render()};
+$('#nodia').onchange=()=>{items.forEach(i=>{if(i.st)i.st=isRight(i)?'ok':'bad'});render()};
+$('#checkAll').onclick=()=>{
+  document.querySelectorAll('#list .row input').forEach((inp,k)=>{const it=visible()[k];it.val=inp.value;it.st=it.val.trim()?(isRight(it)?'ok':'bad'):''});
+  render();
+};
+$('#shuffle').onclick=()=>{shuffleArr(items);render()};
+$('#reset').onclick=()=>{items.forEach(i=>{i.val='';i.st=''});render()};
+$('#addBtn').onclick=()=>{
+  const add=parse($('#imp').value,'Từ thêm');
+  if(!add.length){alert('Chưa đọc được dòng nào. Hãy dùng dạng "Wort: nghĩa" hoặc "Wort: nghĩa | ví dụ".');return}
+  items=items.concat(add);$('#imp').value='';fillTopics();render();
+};
+
+items=parse(BASE,'Khác');
+fillTopics();render();
+</script>
+</body>
+</html>
